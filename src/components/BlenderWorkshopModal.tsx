@@ -8,6 +8,7 @@ import {
   LightingPresetId,
 } from '../game/types';
 import { LIGHTING_PRESETS } from '../three/lightingRig';
+import { GoogleDriveTab } from './GoogleDriveTab';
 
 interface BlenderWorkshopModalProps {
   carMeta: BlenderModelMeta;
@@ -23,9 +24,13 @@ interface BlenderWorkshopModalProps {
   onResetTrack: () => void;
   onExportCarGlb: () => Promise<void>;
   onExportTrackGlb: () => Promise<void>;
+  onLoadCarBuffer: (buffer: ArrayBuffer, fileName: string) => Promise<void>;
+  onLoadTrackBuffer: (buffer: ArrayBuffer, fileName: string) => Promise<void>;
+  onGetCarGlbBuffer: () => Promise<ArrayBuffer>;
+  onGetTrackGlbBuffer: () => Promise<ArrayBuffer>;
 }
 
-type WorkshopTab = 'import' | 'material' | 'lighting';
+type WorkshopTab = 'import' | 'drive' | 'material' | 'lighting';
 
 const PAINT_SWATCHES = [
   { name: '法拉利红', hex: '#d92b3a' },
@@ -65,6 +70,10 @@ export const BlenderWorkshopModal: React.FC<BlenderWorkshopModalProps> = ({
   onResetTrack,
   onExportCarGlb,
   onExportTrackGlb,
+  onLoadCarBuffer,
+  onLoadTrackBuffer,
+  onGetCarGlbBuffer,
+  onGetTrackGlbBuffer,
 }) => {
   const [activeTab, setActiveTab] = useState<WorkshopTab>('import');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -177,12 +186,13 @@ export const BlenderWorkshopModal: React.FC<BlenderWorkshopModalProps> = ({
         </button>
       </div>
 
-      {/* 3-Tab Switcher */}
-      <div role="tablist" className="grid grid-cols-3 border-b border-slate-200/15 bg-[#0b1018]">
+      {/* 4-Tab Switcher */}
+      <div role="tablist" className="grid grid-cols-4 border-b border-slate-200/15 bg-[#0b1018]">
         {[
-          { id: 'import' as const, label: '模型导入 .GLB' },
-          { id: 'material' as const, label: '材质设置 PBR' },
-          { id: 'lighting' as const, label: '灯光与渲染' },
+          { id: 'import' as const, label: '本地 .GLB' },
+          { id: 'drive' as const, label: '云端 Drive' },
+          { id: 'material' as const, label: '材质 PBR' },
+          { id: 'lighting' as const, label: '灯光渲染' },
         ].map((tab) => {
           const selected = activeTab === tab.id;
           return (
@@ -358,7 +368,17 @@ export const BlenderWorkshopModal: React.FC<BlenderWorkshopModalProps> = ({
           </>
         )}
 
-        {/* TAB 2: Live PBR Material Studio */}
+        {/* TAB 2: Google Drive Cloud Model Library */}
+        {activeTab === 'drive' && (
+          <GoogleDriveTab
+            onLoadCarBuffer={onLoadCarBuffer}
+            onLoadTrackBuffer={onLoadTrackBuffer}
+            onGetCarGlbBuffer={onGetCarGlbBuffer}
+            onGetTrackGlbBuffer={onGetTrackGlbBuffer}
+          />
+        )}
+
+        {/* TAB 3: Live PBR Material Studio */}
         {activeTab === 'material' && (
           <>
             <section className="p-3.5 bg-[#121927] border border-slate-200/12 space-y-3">

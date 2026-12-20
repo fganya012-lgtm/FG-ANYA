@@ -195,6 +195,30 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleGetCarGlbBuffer = useCallback(async (): Promise<ArrayBuffer> => {
+    if (!engineRef.current) {
+      throw new Error('3D 引擎尚未就绪');
+    }
+    return engineRef.current.exportCurrentCarGlb();
+  }, []);
+
+  const handleGetTrackGlbBuffer = useCallback(async (): Promise<ArrayBuffer> => {
+    if (!engineRef.current) {
+      throw new Error('3D 引擎尚未就绪');
+    }
+    return engineRef.current.exportCurrentTrackGlb();
+  }, []);
+
+  const handleLoadCarBuffer = useCallback(async (buffer: ArrayBuffer, fileName: string) => {
+    if (!engineRef.current) return;
+    await engineRef.current.importBlenderCar(buffer, fileName);
+  }, []);
+
+  const handleLoadTrackBuffer = useCallback(async (buffer: ArrayBuffer, fileName: string) => {
+    if (!engineRef.current) return;
+    await engineRef.current.importBlenderTrack(buffer, fileName);
+  }, []);
+
   const handleExportCarGlb = useCallback(async () => {
     if (!engineRef.current) return;
     const buf = await engineRef.current.exportCurrentCarGlb();
@@ -327,6 +351,10 @@ export default function App() {
           onResetTrack={handleResetTrack}
           onExportCarGlb={handleExportCarGlb}
           onExportTrackGlb={handleExportTrackGlb}
+          onLoadCarBuffer={handleLoadCarBuffer}
+          onLoadTrackBuffer={handleLoadTrackBuffer}
+          onGetCarGlbBuffer={handleGetCarGlbBuffer}
+          onGetTrackGlbBuffer={handleGetTrackGlbBuffer}
         />
       )}
     </main>
